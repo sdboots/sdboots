@@ -1,0 +1,14 @@
+{
+  "name": "sd-boots",
+  "private": true,
+  "type": "module",
+  "description": "SD Boots website: static pages built from a Google Sheet, hosted on Cloudflare Pages, payments by Stripe.",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node src/build.mjs && npx --yes wrangler pages dev dist"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "sharp": "^0.33.5"
+  }
+}

@@ -1,0 +1,294 @@
+// Builds the whole SD Boots site into ./dist
+import fs from "node:fs/promises";
+import path from "node:path";
+import { site, about, SURFACES } from "./config.mjs";
+import { loadInventory } from "./inventory.mjs";
+import { processBootImages, processHomeImages } from "./images.mjs";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const OUT = path.join(ROOT, "dist");
+
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => `$${Number(n).toLocaleString("en-NZ", { minimumFractionDigits: n % 1 ? 2 : 0 })}`;
+const sizeNum = (s) => (typeof s === "number" ? s : parseFloat(s) || 999);
+const PLACEHOLDER = "/img/placeholder.svg";
+
+let LOGO = null;
+
+const IG_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.1-1.1.1-1.7.2-2.1.4-.5.2-.9.4-1.3.8-.4.4-.6.8-.8 1.3-.2.4-.3 1-.4 2.1C2.6 8.9 2.6 9.3 2.6 12s0 3.1.1 4.3c.1 1.1.2 1.7.4 2.1.2.5.4.9.8 1.3.4.4.8.6 1.3.8.4.2 1 .3 2.1.4 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.7-.2 2.1-.4.5-.2.9-.4 1.3-.8.4-.4.6-.8.8-1.3.2-.4.3-1 .4-2.1.1-1.2.1-1.6.1-4.3s0-3.1-.1-4.3c-.1-1.1-.2-1.7-.4-2.1-.2-.5-.4-.9-.8-1.3-.4-.4-.8-.6-1.3-.8-.4-.2-1-.3-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 110 9.8 4.9 4.9 0 010-9.8zm0 8.1a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zm5.1-8.3a1.1 1.1 0 11-2.3 0 1.1 1.1 0 012.3 0z"/></svg>`;
+
+function layout({ title, description = site.description, pathname, body, image, jsonld, active, scripts = "" }) {
+  const canonical = site.url + pathname;
+  const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`;
+  const og = image ? (image.startsWith("http") ? image : site.url + image) : site.url + "/img/og.jpg";
+  const nav = [["/", "Home"], ["/shop/", "Shop"], ["/about/", "About"]]
+    .map(([h, l]) => `<a href="${h}"${active === l ? ' aria-current="page"' : ""}>${l}</a>`).join("");
+  return `<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(fullTitle)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${site.name}">
+<meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${og}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="${LOGO ? "/img/favicon.png" : "/img/favicon.svg"}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="${site.name} home">${LOGO ? `<img src="${LOGO}" alt="" width="72" height="36">` : ""}<span>SD BOOTS</span></a>
+    <nav class="nav" aria-label="Main">${nav}</nav>
+    <a class="ig" href="${site.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${IG_ICON}</a>
+  </div>
+</header>
+<main id="main">${body}</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><strong class="foot-brand">SD BOOTS</strong><p>${site.tagline} · ${site.soldCount} boots sold</p></div>
+    <div><h4>Shop</h4><a href="/shop/">All boots</a>${Object.keys(SURFACES).map((s) => `<a href="/shop/?surface=${s}">${s} boots</a>`).join("")}</div>
+    <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/about/">About us</a></div>
+  </div>
+  <p class="wrap legal">© ${new Date().getFullYear()} ${site.name} · New Zealand · Secure payments by Stripe</p>
+</footer>
+${scripts}
+</body>
+</html>`;
+}
+
+const surfaceBadges = (b) => b.surfaces.map((s) => `<span class="badge s-${s}">${s}</span>`).join("");
+
+function card(b) {
+  const img = b.photos[0]?.thumb || PLACEHOLDER;
+  return `<a class="card${b.status === "sold" ? " is-sold" : ""}" href="/boots/${b.slug}/"
+  data-size="${esc(b.size)}" data-surface="${b.surfaces.join(" ")}" data-brand="${esc(b.brand.toLowerCase())}"
+  data-price="${b.price}" data-order="${b.rank}" data-status="${b.status}">
+  <div class="card-img"><img src="${img}" alt="${esc(b.title)}, US ${esc(b.size)}" loading="lazy" width="640" height="640">
+    ${b.status === "sold" ? '<span class="sold-tag">SOLD</span>' : ""}<div class="badges">${surfaceBadges(b)}</div></div>
+  <div class="card-body">
+    <h3>${esc(b.title)}</h3>
+    <p class="meta">US ${esc(b.size)}${b.condition ? ` · ${esc(b.condition)}/10` : ""}${b.isNew ? " · New" : ""}</p>
+    <p class="price">${b.status === "sold" ? "Sold" : money(b.price)}</p>
+  </div>
+</a>`;
+}
+
+function homePage(boots, homeImgs) {
+  const avail = boots.filter((b) => b.status === "available");
+  const hero = homeImgs[0];
+  const sizes = [...new Set(avail.map((b) => b.size))].sort((a, b) => sizeNum(a) - sizeNum(b));
+  const gallery = homeImgs.slice(1, 7);
+  const body = `
+<section class="hero${hero ? "" : " no-img"}">
+  ${hero ? `<img class="hero-bg" src="${hero}" alt="" fetchpriority="high">` : ""}
+  <div class="wrap hero-inner">
+    ${LOGO ? `<img class="hero-logo" src="${LOGO}" alt="SD Boots logo" width="520" height="260">` : ""}
+    <h1>SD BOOTS</h1>
+    <p class="hero-tag">${site.tagline} 🇳🇿</p>
+    <p class="hero-sub">${site.soldCount} boots sold. Honestly graded, ready to play.</p>
+    <div class="hero-cta"><a class="btn btn-lime" href="/shop/">Shop boots</a><a class="btn btn-ghost" href="${site.instagram}" target="_blank" rel="noopener">${IG_ICON} Follow us</a></div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="sec-head"><h2>Shop by surface</h2></div>
+  <div class="surfaces">
+    ${Object.entries(SURFACES).map(([k, v]) => `<a class="surface s-${k}" href="/shop/?surface=${k}"><span class="surface-code">${k}</span><strong>${v.label}</strong><span>${v.blurb}</span><em>${avail.filter((b) => b.surfaces.includes(k)).length} pair${avail.filter((b) => b.surfaces.includes(k)).length === 1 ? "" : "s"} →</em></a>`).join("")}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="sec-head"><h2>Just landed</h2><a href="/shop/">View all ${avail.length} →</a></div>
+  ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join("")}</div>` : `<p class="empty">New drops coming soon. Follow us on Instagram so you don't miss them.</p>`}
+</section>
+
+${sizes.length ? `<section class="wrap section">
+  <div class="sec-head"><h2>Shop by size (US)</h2></div>
+  <div class="size-row">${sizes.map((s) => `<a class="chip" href="/shop/?size=${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div>
+</section>` : ""}
+
+${gallery.length ? `<section class="wrap section"><div class="gallery">${gallery.map((g) => `<img src="${g}" alt="Boots from SD Boots" loading="lazy">`).join("")}</div></section>` : ""}
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <div><h2>Selling or trading?</h2><p>Got boots you've outgrown or don't wear? We buy and trade. Send us a DM with photos.</p></div>
+    <a class="btn btn-lime" href="https://ig.me/m/sd.bootsnz" target="_blank" rel="noopener">DM us on Instagram</a>
+  </div>
+</section>`;
+  return layout({
+    pathname: "/", body, image: hero,
+    jsonld: { "@context": "https://schema.org", "@type": "Store", name: site.name, url: site.url, email: site.email, sameAs: [site.instagram], address: { "@type": "PostalAddress", addressCountry: "NZ" } },
+    active: "Home",
+  });
+}
+
+function shopPage(boots) {
+  const avail = boots.filter((b) => b.status === "available");
+  const sizes = [...new Set(boots.map((b) => b.size).filter((s) => s !== ""))].sort((a, b) => sizeNum(a) - sizeNum(b));
+  const brands = [...new Set(boots.map((b) => b.brand).filter(Boolean))].sort();
+  const body = `
+<section class="wrap page-head">
+  <h1>Shop</h1>
+  <p>${avail.length} pairs available. Filter by size and surface to find yours.</p>
+</section>
+<section class="wrap shop">
+  <button class="btn btn-dark filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters <span class="fcount"></span></button>
+  <aside class="filters" id="filters">
+    <div class="fgroup"><h3>Surface</h3><div class="chips">${Object.entries(SURFACES).map(([k, v]) => `<button type="button" class="chip" data-filter="surface" data-value="${k}" aria-pressed="false" title="${v.label}">${k}<small>${v.label}</small></button>`).join("")}</div></div>
+    <div class="fgroup"><h3>Size (US)</h3><div class="chips sizes">${sizes.map((s) => `<button type="button" class="chip" data-filter="size" data-value="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join("")}</div></div>
+    <div class="fgroup"><h3>Brand</h3><select id="brand"><option value="">All brands</option>${brands.map((b) => `<option value="${esc(b.toLowerCase())}">${esc(b)}</option>`).join("")}</select></div>
+    <div class="fgroup"><h3>Sort</h3><select id="sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="size">Size</option></select></div>
+    <label class="toggle"><input type="checkbox" id="showSold"> Show sold pairs</label>
+    <button type="button" class="link" id="clear">Clear all</button>
+  </aside>
+  <div class="results">
+    <p class="count" aria-live="polite"></p>
+    <div class="grid" id="grid">${boots.map(card).join("")}</div>
+    <p class="empty" id="none" hidden>No boots match those filters right now. Try another size, or <a href="https://ig.me/m/sd.bootsnz" target="_blank" rel="noopener">DM us</a> and we'll keep an eye out.</p>
+  </div>
+</section>`;
+  return layout({ title: "Shop football boots", description: `Shop ${avail.length} football boots in NZ. Filter by US size and FG, SG or AG studs.`, pathname: "/shop/", body, active: "Shop", scripts: `<script src="/assets/shop.js" defer></script>` });
+}
+
+function bootPage(b, boots) {
+  const photos = b.photos.length ? b.photos : [{ full: PLACEHOLDER, thumb: PLACEHOLDER }];
+  const sold = b.status === "sold";
+  const related = boots.filter((x) => x !== b && x.status === "available" && (x.size === b.size || x.surfaces.some((s) => b.surfaces.includes(s)))).slice(0, 4);
+  const rows = [
+    ["Size", `US ${esc(b.size)}`],
+    ["Surface", b.surfaces.map((s) => `${s} (${SURFACES[s].label})`).join(", ") || "-"],
+    b.condition && ["Condition", `${esc(b.condition)}/10`],
+    ["New or used", b.isNew ? "New" : "Used"],
+    ["Item code", b.id],
+  ].filter(Boolean);
+  const body = `
+<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="/shop/">Shop</a> / <span>${esc(b.title)}</span></nav>
+<section class="wrap product">
+  <div class="pgallery">
+    <div class="pmain" id="pmain">${photos.map((p, i) => `<img src="${p.full}" alt="${esc(b.title)}, photo ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join("")}</div>
+    ${photos.length > 1 ? `<div class="pthumbs">${photos.map((p, i) => `<button type="button" data-i="${i}" aria-label="Photo ${i + 1}"${i ? "" : ' aria-current="true"'}><img src="${p.thumb}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+  </div>
+  <div class="pinfo">
+    <div class="badges">${surfaceBadges(b)}${sold ? '<span class="badge sold">SOLD</span>' : '<span class="badge avail">Available</span>'}</div>
+    <h1>${esc(b.title)}</h1>
+    <p class="pprice">${sold ? "Sold" : money(b.price)}</p>
+    <dl class="specs">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    ${b.description ? `<p class="pdesc">${esc(b.description).replace(/\n/g, "<br>")}</p>` : ""}
+    ${sold ? `<p class="notice">This pair has been sold. <a href="/shop/?size=${encodeURIComponent(b.size)}">See other US ${esc(b.size)} boots →</a></p>`
+      : `<button class="btn btn-lime btn-buy" id="buy" data-id="${b.id}">Buy now · ${money(b.price)}</button>
+    <p class="buy-err" id="buyErr" role="alert" hidden></p>
+    <a class="btn btn-ghost-dark" href="https://ig.me/m/sd.bootsnz" target="_blank" rel="noopener">${IG_ICON} Ask a question on Instagram</a>
+    <ul class="perks"><li>🚚 NZ-wide tracked courier ${money(site.shippingFee)}</li><li>📍 Or free pickup in Auckland (choose at checkout)</li><li>🔒 Secure card, Apple Pay & Google Pay via Stripe</li></ul>`}
+  </div>
+</section>
+${related.length ? `<section class="wrap section"><div class="sec-head"><h2>You might also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>` : ""}`;
+  const jsonld = {
+    "@context": "https://schema.org", "@type": "Product", name: b.title, sku: b.id, brand: b.brand ? { "@type": "Brand", name: b.brand } : undefined,
+    image: b.photos.map((p) => site.url + p.full), description: b.description || `${b.title}, US size ${b.size}, ${b.surfaces.join("/")}${b.condition ? `, condition ${b.condition}/10` : ""}.`,
+    offers: { "@type": "Offer", url: `${site.url}/boots/${b.slug}/`, priceCurrency: "NZD", price: b.price, itemCondition: b.isNew ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition", availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock" },
+  };
+  return layout({
+    title: `${b.title} US ${b.size}${b.surfaces.length ? " " + b.surfaces.join("/") : ""}`,
+    description: `${sold ? "Sold: " : money(b.price) + " · "}${b.title}, US ${b.size}${b.condition ? `, condition ${b.condition}/10` : ""}. ${b.isNew ? "New" : "Used"} football boots from SD Boots NZ.`,
+    pathname: `/boots/${b.slug}/`, body, image: b.photos[0]?.full, jsonld, active: "Shop",
+    scripts: `<script src="/assets/boot.js" defer></script>`,
+  });
+}
+
+function aboutPage(homeImgs) {
+  const img = homeImgs[1] || homeImgs[0];
+  const body = `
+<section class="wrap page-head"><h1>About us</h1></section>
+<section class="wrap about">
+  <div class="about-text">
+    <h2>${esc(about.heading)}</h2>
+    ${about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+    <p class="owners">Run by ${site.owners.map((o) => `<a href="${o.url}" target="_blank" rel="noopener">${o.handle}</a>`).join(" &amp; ")}</p>
+  </div>
+  ${img ? `<img class="about-img" src="${img}" alt="SD Boots" loading="lazy">` : `<div class="about-stat"><span>${site.soldCount}</span>boots sold</div>`}
+</section>
+<section class="wrap section"><div class="points">${about.points.map(([h, t]) => `<div class="point"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div></section>
+<section class="wrap section"><div class="sec-head"><h2>Which studs do I need?</h2></div>
+  <div class="surfaces">${Object.entries(SURFACES).map(([k, v]) => `<a class="surface s-${k}" href="/shop/?surface=${k}"><span class="surface-code">${k}</span><strong>${v.label}</strong><span>${v.blurb}</span></a>`).join("")}</div>
+</section>
+<section class="cta-band"><div class="wrap cta-inner"><div><h2>Questions?</h2><p>DM us on Instagram or email <a href="mailto:${site.email}">${site.email}</a>.</p></div><a class="btn btn-lime" href="/shop/">Shop boots</a></div></section>`;
+  return layout({ title: "About", description: `About ${site.name}: ${site.tagline}. ${site.soldCount} boots sold.`, pathname: "/about/", body, active: "About" });
+}
+
+function thanksPage() {
+  const body = `<section class="wrap page-head center"><h1>Thank you! 🙌</h1>
+<p>Your order is confirmed and a receipt is on its way to your email.</p>
+<p>If you chose <strong>pickup</strong>, we'll DM or email you to arrange a time. If you chose <strong>courier</strong>, we'll send tracking once it's shipped.</p>
+<p><a class="btn btn-lime" href="/shop/">Keep shopping</a></p></section>`;
+  return layout({ title: "Order confirmed", pathname: "/thanks/", body }).replace("<head>", '<head>\n<meta name="robots" content="noindex">');
+}
+
+function notFound() {
+  return layout({ title: "Page not found", pathname: "/404", body: `<section class="wrap page-head center"><h1>Offside!</h1><p>That page doesn't exist, or the pair has moved on.</p><p><a class="btn btn-lime" href="/shop/">Back to the shop</a></p></section>` });
+}
+
+async function write(rel, content) {
+  const file = path.join(OUT, rel);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, content);
+}
+
+async function exists(p) { try { await fs.access(p); return true; } catch { return false; } }
+
+async function main() {
+  const t0 = Date.now();
+  await fs.rm(OUT, { recursive: true, force: true });
+  await fs.mkdir(OUT, { recursive: true });
+  await fs.cp(path.join(ROOT, "assets"), path.join(OUT, "assets"), { recursive: true, filter: (s) => !s.includes(`${path.sep}img`) });
+  await fs.cp(path.join(ROOT, "static"), OUT, { recursive: true });
+
+  // Logo: assets/img/logo.png (white logo, transparent background)
+  if (await exists(path.join(ROOT, "assets/img/logo.png"))) {
+    const sharp = (await import("sharp")).default;
+    await sharp(path.join(ROOT, "assets/img/logo.png")).resize({ width: 520, withoutEnlargement: true }).png().toFile(path.join(OUT, "img/logo.png"));
+    LOGO = "/img/logo.png";
+  }
+
+  const homeImgs = await processHomeImages(path.join(ROOT, "assets/img/home"), OUT);
+  if (homeImgs[0] && !(await exists(path.join(ROOT, "static/img/og.jpg")))) {
+    const sharp = (await import("sharp")).default;
+    await sharp(path.join(OUT, homeImgs[0].slice(1))).resize(1200, 630, { fit: "cover" }).jpeg({ quality: 80 }).toFile(path.join(OUT, "img/og.jpg"));
+  }
+
+  const boots = await loadInventory();
+  await processBootImages(boots, OUT);
+  boots.forEach((b, i) => (b.rank = i));
+
+  await write("index.html", homePage(boots, homeImgs));
+  await write("shop/index.html", shopPage(boots));
+  await write("about/index.html", aboutPage(homeImgs));
+  await write("thanks/index.html", thanksPage());
+  await write("404.html", notFound());
+  for (const b of boots) await write(`boots/${b.slug}/index.html`, bootPage(b, boots));
+
+  // Used by the checkout function to look up price + availability (never trust the browser).
+  await write("inventory.json", JSON.stringify(boots.map((b) => ({
+    id: b.id, title: b.title, size: b.size, surfaces: b.surfaces, price: b.price, status: b.status,
+    url: `/boots/${b.slug}/`, image: b.photos[0]?.full || null,
+  }))));
+
+  const urls = ["/", "/shop/", "/about/", ...boots.map((b) => `/boots/${b.slug}/`)];
+  await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+  await write("robots.txt", `User-agent: *\nDisallow: /thanks/\nDisallow: /api/\nSitemap: ${site.url}/sitemap.xml\n`);
+
+  console.log(`✓ Built ${boots.length} boot pages (${boots.filter((b) => b.status === "available").length} available) in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+}
+
+main().catch((e) => { console.error("✗ Build failed:", e); process.exit(1); });

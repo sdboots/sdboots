@@ -1,0 +1,42 @@
+// ─────────────────────────────────────────────────────────────
+//  SD Boots: site settings. Edit the words here, push, done.
+// ─────────────────────────────────────────────────────────────
+export const site = {
+  name: "SD Boots",
+  tagline: "#1 Boots Reseller in NZ",
+  soldCount: "300+",
+  // Set SITE_URL in Cloudflare once you have a domain (e.g. https://sdboots.co.nz)
+  url: (process.env.SITE_URL || "https://sd-boots.pages.dev").replace(/\/$/, ""),
+  email: "sd.bootsnz@gmail.com",
+  instagram: "https://www.instagram.com/sd.bootsnz/",
+  instagramHandle: "@sd.bootsnz",
+  owners: [
+    { handle: "@dyls_w", url: "https://www.instagram.com/dyls_w/" },
+    { handle: "@saveerraniga", url: "https://www.instagram.com/saveerraniga/" },
+  ],
+  currency: "NZD",
+  shippingFee: Number(process.env.SHIPPING_FEE_NZD || 10),
+  description:
+    "Pre-loved and new football boots in New Zealand. FG, SG and AG boots from Nike, adidas, Puma, Mizuno and more, honestly graded and ready to play.",
+};
+
+// About page copy. Plain paragraphs; keep it in your own voice.
+export const about = {
+  heading: "Boots for players, sorted by players.",
+  paragraphs: [
+    "SD Boots started with two footballers and a pile of boots. We buy, check, clean and resell football boots so players across New Zealand can get into top-tier boots without paying top-tier prices.",
+    "Every pair is photographed as it is and given an honest condition score out of 10, so what you see is what turns up at your door. Elite-level silos, rare colourways and everyday trainers all come through here.",
+    "We've moved over 300 pairs so far. Got a pair you've outgrown? We trade and buy too. Flick us a DM.",
+  ],
+  points: [
+    ["Honest grading", "Every pair gets a condition score out of 10 and real photos. No stock images."],
+    ["NZ-wide delivery", "Tracked courier anywhere in NZ, or free pickup in Auckland."],
+    ["Buy · Sell · Trade", "Looking to move a pair on? DM us on Instagram and we'll make an offer."],
+  ],
+};
+
+export const SURFACES = {
+  FG: { label: "Firm Ground", blurb: "Natural grass in normal conditions. The most common stud." },
+  SG: { label: "Soft Ground", blurb: "Wet, muddy or long grass. Metal or mixed studs for extra grip." },
+  AG: { label: "Artificial Grass", blurb: "Modern 3G/4G turf. Shorter, hollow studs that protect your joints." },
+};
