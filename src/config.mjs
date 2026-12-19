@@ -6,7 +6,7 @@ export const site = {
   tagline: "#1 Boots Reseller in NZ",
   soldCount: "300+",
   // Set SITE_URL in Cloudflare once you have a domain (e.g. https://sdboots.co.nz)
-  url: (process.env.SITE_URL || "https://sd-boots.pages.dev").replace(/\/$/, ""),
+  url: (process.env.SITE_URL || "https://sdboots.co.nz").replace(/\/$/, ""),
   email: "sd.bootsnz@gmail.com",
   instagram: "https://www.instagram.com/sd.bootsnz/",
   instagramHandle: "@sd.bootsnz",

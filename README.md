@@ -45,7 +45,7 @@ Column guide: Surface = `FG`, `SG`, `AG` or combos like `FG/AG`. Condition = a n
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys (secret) |
 | `STRIPE_WEBHOOK_SECRET` | Stripe → Webhooks → endpoint `https://<site>/api/stripe-webhook`, event `checkout.session.completed` |
 | `SHIPPING_FEE_NZD` | e.g. `10` |
-| `SITE_URL` | e.g. `https://sd-boots.pages.dev` (change when you get a domain) |
+| `SITE_URL` | e.g. `https://sdboots.co.nz` (change when you get a domain) |
 
 ### Custom domain later
 Cloudflare Pages → your project → Custom domains → add it. Then update `SITE_URL`, and submit `https://yourdomain/sitemap.xml` in Google Search Console.
