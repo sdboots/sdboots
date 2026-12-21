@@ -12,6 +12,7 @@ const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<
 const money = (n) => `$${Number(n).toLocaleString("en-NZ", { minimumFractionDigits: n % 1 ? 2 : 0 })}`;
 const sizeNum = (s) => (typeof s === "number" ? s : parseFloat(s) || 999);
 const PLACEHOLDER = "/img/placeholder.svg";
+const V = Date.now().toString(36); // cache-buster: each build loads fresh CSS/JS
 
 let LOGO = null;
 
@@ -42,7 +43,7 @@ function layout({ title, description = site.description, pathname, body, image, 
 <link rel="icon" href="${LOGO ? "/img/favicon.png" : "/img/favicon.svg"}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/styles.css?v=${V}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 </head>
 <body>
@@ -161,7 +162,7 @@ function shopPage(boots) {
     <p class="empty" id="none" hidden>No boots match those filters right now. Try another size, or <a href="https://ig.me/m/sd.bootsnz" target="_blank" rel="noopener">DM us</a> and we'll keep an eye out.</p>
   </div>
 </section>`;
-  return layout({ title: "Shop football boots", description: `Shop ${avail.length} football boots in NZ. Filter by US size and FG, SG or AG studs.`, pathname: "/shop/", body, active: "Shop", scripts: `<script src="/assets/shop.js" defer></script>` });
+  return layout({ title: "Shop football boots", description: `Shop ${avail.length} football boots in NZ. Filter by US size and FG, SG or AG studs.`, pathname: "/shop/", body, active: "Shop", scripts: `<script src="/assets/shop.js?v=${V}" defer></script>` });
 }
 
 function bootPage(b, boots) {
@@ -205,7 +206,7 @@ ${related.length ? `<section class="wrap section"><div class="sec-head"><h2>You 
     title: `${b.title} US ${b.size}${b.surfaces.length ? " " + b.surfaces.join("/") : ""}`,
     description: `${sold ? "Sold: " : money(b.price) + " · "}${b.title}, US ${b.size}${b.condition ? `, condition ${b.condition}/10` : ""}. ${b.isNew ? "New" : "Used"} football boots from SD Boots NZ.`,
     pathname: `/boots/${b.slug}/`, body, image: b.photos[0]?.full, jsonld, active: "Shop",
-    scripts: `<script src="/assets/boot.js" defer></script>`,
+    scripts: `<script src="/assets/boot.js?v=${V}" defer></script>`,
   });
 }
 
