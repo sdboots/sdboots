@@ -20,7 +20,7 @@ const IG_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="tr
 
 function layout({ title, description = site.description, pathname, body, image, jsonld, active, scripts = "" }) {
   const canonical = site.url + pathname;
-  const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`;
+  const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: Football Boots NZ`;
   const og = image ? (image.startsWith("http") ? image : site.url + image) : site.url + "/img/og.jpg";
   const nav = [["/", "Home"], ["/shop/", "Shop"], ["/about/", "About"]]
     .map(([h, l]) => `<a href="${h}"${active === l ? ' aria-current="page"' : ""}>${l}</a>`).join("");
@@ -58,7 +58,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <main id="main">${body}</main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <div><strong class="foot-brand">SD BOOTS</strong><p>${site.tagline} · ${site.soldCount} boots sold</p></div>
+    <div><strong class="foot-brand">SD BOOTS</strong><p>Football boots, New Zealand · ${site.soldCount} boots sold</p></div>
     <div><h4>Shop</h4><a href="/shop/">All boots</a>${Object.keys(SURFACES).map((s) => `<a href="/shop/?surface=${s}">${s} boots</a>`).join("")}</div>
     <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/about/">About us</a></div>
   </div>
@@ -98,8 +98,8 @@ function homePage(boots, homeImgs) {
     <div class="hero-copy">
       ${LOGO && !hero ? `<img class="hero-logo" src="${LOGO}" alt="SD Boots logo" width="520" height="260">` : ""}
       <h1>SD BOOTS</h1>
-      <p class="hero-tag">${site.tagline} 🇳🇿</p>
-      <p class="hero-sub">${site.soldCount} boots sold. Honestly graded, ready to play.</p>
+      <p class="hero-tag">${site.soldCount} boots sold 🇳🇿</p>
+      <p class="hero-sub">Honestly graded, ready to play.</p>
       <div class="hero-cta"><a class="btn btn-lime" href="/shop/">Shop boots</a><a class="btn btn-ghost" href="${site.instagram}" target="_blank" rel="noopener">${IG_ICON} Follow us</a></div>
     </div>
   </div>
@@ -227,7 +227,7 @@ function aboutPage(homeImgs) {
   <div class="surfaces">${Object.entries(SURFACES).map(([k, v]) => `<a class="surface s-${k}" href="/shop/?surface=${k}"><span class="surface-code">${k}</span><strong>${v.label}</strong><span>${v.blurb}</span></a>`).join("")}</div>
 </section>
 <section class="cta-band"><div class="wrap cta-inner"><div><h2>Questions?</h2><p>DM us on Instagram or email <a href="mailto:${site.email}">${site.email}</a>.</p></div><a class="btn btn-lime" href="/shop/">Shop boots</a></div></section>`;
-  return layout({ title: "About", description: `About ${site.name}: ${site.tagline}. ${site.soldCount} boots sold.`, pathname: "/about/", body, active: "About" });
+  return layout({ title: "About", description: `About ${site.name}: football boots in New Zealand. ${site.soldCount} boots sold.`, pathname: "/about/", body, active: "About" });
 }
 
 function thanksPage() {

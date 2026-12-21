@@ -3,7 +3,6 @@
 // ─────────────────────────────────────────────────────────────
 export const site = {
   name: "SD Boots",
-  tagline: "#1 Boots Reseller in NZ",
   soldCount: "300+",
   // Set SITE_URL in Cloudflare once you have a domain (e.g. https://sdboots.co.nz)
   url: (process.env.SITE_URL || "https://sdboots.co.nz").replace(/\/$/, ""),

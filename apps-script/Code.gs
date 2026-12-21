@@ -13,7 +13,7 @@
 const STOCK = 'Stock';
 const ORDERS = 'Orders';
 const HEADERS = ['ID', 'Status', 'Brand', 'Model', 'Surface', 'Size (US)', 'Condition (/10)', 'New/Used', 'Price (NZD)', 'Description', 'Photos', 'Date Added', 'Sold Date'];
-const ORDER_HEADERS = ['Date', 'ID', 'Boot', 'Amount (NZD)', 'Delivery', 'Name', 'Email', 'Phone', 'Address', 'Stripe session'];
+const ORDER_HEADERS = ['Date', 'ID', 'Boot', 'Amount (NZD)', 'Delivery', 'Name', 'Email', 'Phone', 'Address', 'Stripe session', 'Instagram'];
 const NOTIFY_EMAIL = 'sd.bootsnz@gmail.com';
 const props = () => PropertiesService.getScriptProperties();
 
@@ -237,9 +237,10 @@ function doPost(e) {
       sh.getRange(r, col('Status')).setValue('Sold');
       sh.getRange(r, col('Sold Date')).setValue(new Date());
       const boot = [row[col('Brand') - 1], row[col('Model') - 1], 'US ' + row[col('Size (US)') - 1]].filter(String).join(' ');
-      orders.appendRow([new Date(), id, boot, o.amount, o.delivery, o.name, o.email, o.phone, o.address, o.session]);
+      if (orders.getRange(1, 11).getValue() !== 'Instagram') orders.getRange(1, 11).setValue('Instagram').setFontWeight('bold');
+      orders.appendRow([new Date(), id, boot, o.amount, o.delivery, o.name, o.email, o.phone, o.address, o.session, o.instagram || '']);
       MailApp.sendEmail(NOTIFY_EMAIL, `💰 SOLD on the website: ${boot} (${id})`,
-        `${boot} just sold for $${o.amount} (${o.delivery}).\n\nBuyer: ${o.name}\nEmail: ${o.email}\nPhone: ${o.phone}\nAddress: ${o.address || '(pickup)'}\n\n` +
+        `${boot} just sold for $${o.amount} (${o.delivery}).\n\nBuyer: ${o.name}\nInstagram: ${o.instagram || '(not given)'}\nEmail: ${o.email}\nPhone: ${o.phone}\nAddress: ${o.address || '(pickup)'}\n\n` +
         (status === 'sold' ? '⚠️ This pair was ALREADY marked sold in the sheet: check for a double sale and refund in Stripe if needed.\n\n' : '') +
         'It has been marked Sold in the sheet and the website is updating.');
     } finally { lock.releaseLock(); }

@@ -40,6 +40,10 @@ export async function onRequestPost({ request, env }) {
           email: s.customer_details?.email || "",
           name: s.customer_details?.name || "",
           phone: s.customer_details?.phone || "",
+          instagram: (() => {
+            const v = (s.custom_fields || []).find((f) => f.key === "instagram")?.text?.value || "";
+            return v ? "@" + v.trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "") : "";
+          })(),
           delivery: s.shipping_cost?.amount_total ? "Courier" : "Pickup",
           address: (() => {
             const a = (s.collected_information?.shipping_details || s.shipping_details)?.address || {};
