@@ -183,9 +183,17 @@ function updateWebsiteNow() {
 function deploy_() {
   const hook = props().getProperty('DEPLOY_HOOK_URL');
   if (!hook) return false;
-  const res = UrlFetchApp.fetch(hook, { method: 'post', muteHttpExceptions: true });
-  if (res.getResponseCode() < 300) { props().deleteProperty('DIRTY'); return true; }
-  console.error('Deploy hook failed', res.getResponseCode(), res.getContentText());
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = UrlFetchApp.fetch(hook, { method: 'post', muteHttpExceptions: true });
+      if (res.getResponseCode() < 300) { props().deleteProperty('DIRTY'); return true; }
+      console.error('Deploy hook failed', res.getResponseCode(), res.getContentText());
+    } catch (err) {
+      console.error('Deploy hook error (attempt ' + (attempt + 1) + ')', err);
+    }
+    Utilities.sleep(2000);
+  }
+  props().setProperty('DIRTY', '1'); // autoPublish (every 5 min) will try again
   return false;
 }
 
