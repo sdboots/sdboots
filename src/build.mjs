@@ -106,15 +106,22 @@ function homePage(boots, homeImgs) {
 </section>
 
 <section class="wrap section">
-  <div class="sec-head"><h2>Shop by surface</h2></div>
-  <div class="surfaces">
-    ${Object.entries(SURFACES).map(([k, v]) => `<a class="surface s-${k}" href="/shop/?surface=${k}"><span class="surface-code">${k}</span><strong>${v.label}</strong><span>${v.blurb}</span><em>${avail.filter((b) => b.surfaces.includes(k)).length} pair${avail.filter((b) => b.surfaces.includes(k)).length === 1 ? "" : "s"} →</em></a>`).join("")}
+  <div class="sec-head"><h2>Just landed</h2><a href="/shop/">View all ${avail.length} →</a></div>
+  ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join("")}</div>` : `<p class="empty">New drops coming soon. Follow us on Instagram so you don't miss them.</p>`}
+</section>
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <div><h2>Selling or trading?</h2><p>Got boots you've outgrown or don't wear? Trade them toward a pair from our stock, sell them to us, or just get a free quote.</p></div>
+    <a class="btn btn-lime" href="/trade/">Trade, sell or get a quote</a>
   </div>
 </section>
 
 <section class="wrap section">
-  <div class="sec-head"><h2>Just landed</h2><a href="/shop/">View all ${avail.length} →</a></div>
-  ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join("")}</div>` : `<p class="empty">New drops coming soon. Follow us on Instagram so you don't miss them.</p>`}
+  <div class="sec-head"><h2>Shop by surface</h2></div>
+  <div class="surfaces">
+    ${Object.entries(SURFACES).map(([k, v]) => `<a class="surface s-${k}" href="/shop/?surface=${k}"><span class="surface-code">${k}</span><strong>${v.label}</strong><span>${v.blurb}</span><em>${avail.filter((b) => b.surfaces.includes(k)).length} pair${avail.filter((b) => b.surfaces.includes(k)).length === 1 ? "" : "s"} →</em></a>`).join("")}
+  </div>
 </section>
 
 ${sizes.length ? `<section class="wrap section">
@@ -122,14 +129,7 @@ ${sizes.length ? `<section class="wrap section">
   <div class="size-row">${sizes.map((s) => `<a class="chip" href="/shop/?size=${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div>
 </section>` : ""}
 
-${gallery.length ? `<section class="wrap section"><div class="gallery">${gallery.map((g) => `<img src="${g}" alt="Boots from SD Boots" loading="lazy">`).join("")}</div></section>` : ""}
-
-<section class="cta-band">
-  <div class="wrap cta-inner">
-    <div><h2>Selling or trading?</h2><p>Got boots you've outgrown or don't wear? Trade them toward a pair from our stock, sell them to us, or just get a free quote.</p></div>
-    <a class="btn btn-lime" href="/trade/">Trade, sell or get a quote</a>
-  </div>
-</section>`;
+${gallery.length ? `<section class="wrap section"><div class="gallery">${gallery.map((g) => `<img src="${g}" alt="Boots from SD Boots" loading="lazy">`).join("")}</div></section>` : ""}`;
   return layout({
     pathname: "/", body, image: hero,
     jsonld: { "@context": "https://schema.org", "@type": "Store", name: site.name, url: site.url, email: site.email, sameAs: [site.instagram], address: { "@type": "PostalAddress", addressCountry: "NZ" } },
