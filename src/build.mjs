@@ -250,7 +250,7 @@ function termsPage() {
       <p>Instagram: ${ig}<br>Email: ${mail}</p>`],
   ];
   const body = `
-<section class="wrap page-head"><h1>Terms &amp; refunds</h1><p>Last updated ${new Date().toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric" })}</p></section>
+<section class="wrap page-head"><h1>Terms &amp; refunds</h1><p>Last updated ${site.termsUpdated}</p></section>
 <section class="wrap terms">
   ${sections.map(([h, t]) => `<h2>${h}</h2>${t}`).join("")}
 </section>`;

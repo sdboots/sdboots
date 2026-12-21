@@ -13,6 +13,7 @@ export const site = {
     { handle: "@dyls_w", url: "https://www.instagram.com/dyls_w/" },
     { handle: "@saveerraniga", url: "https://www.instagram.com/saveerraniga/" },
   ],
+  termsUpdated: "21 December 2026", // change this when you edit the terms
   currency: "NZD",
   shippingFee: Number(process.env.SHIPPING_FEE_NZD || 10),
   description:
