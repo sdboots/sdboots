@@ -15,6 +15,8 @@ const ORDERS = 'Orders';
 const HEADERS = ['ID', 'Status', 'Brand', 'Model', 'Surface', 'Size (US)', 'Condition (/10)', 'New/Used', 'Price (NZD)', 'Description', 'Photos', 'Date Added', 'Sold Date'];
 const ORDER_HEADERS = ['Date', 'ID', 'Boot', 'Amount (NZD)', 'Delivery', 'Name', 'Email', 'Phone', 'Address', 'Stripe session', 'Instagram'];
 const NOTIFY_EMAIL = 'sd.bootsnz@gmail.com';
+const TRADES = 'Trade-ins';
+const TRADE_HEADERS = ['Date', 'Ref', 'Request', 'Wanted pair', 'Name', 'Location', 'Instagram', 'Phone', 'Email', 'Boot', 'Surface', 'Size (US)', 'Condition', 'Notes', 'Photos', 'Status'];
 const props = () => PropertiesService.getScriptProperties();
 
 /* ───────────────────────── Menu ───────────────────────── */
@@ -213,6 +215,7 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) {}
   if (body.secret !== props().getProperty('API_SECRET')) return out_({ ok: false, error: 'unauthorised' });
+  if (body.action === 'trade') return out_(saveTrade_(body.trade || {}, body.photos || []));
   const sh = SpreadsheetApp.getActive().getSheetByName(STOCK);
   const id = String(body.id || '').toUpperCase();
   const ids = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1)).getValues().flat().map((x) => String(x).toUpperCase());
@@ -248,6 +251,42 @@ function doPost(e) {
     return out_({ ok: true });
   }
   return out_({ ok: false, error: 'unknown action' });
+}
+
+/* ───────────── Trade / sell / quote requests ───────────── */
+function saveTrade_(t, photos) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(TRADES);
+  if (!sh) {
+    sh = ss.insertSheet(TRADES);
+    sh.getRange(1, 1, 1, TRADE_HEADERS.length).setValues([TRADE_HEADERS]).setFontWeight('bold').setBackground('#0c0c0c').setFontColor('#d4ff3a');
+    sh.setFrozenRows(1);
+    sh.getRange(2, TRADE_HEADERS.indexOf('Status') + 1, sh.getMaxRows() - 1)
+      .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['New', 'Replied', 'Offer made', 'Done', 'Declined'], true).build());
+  }
+  // Photos → private Drive folder (not shared publicly)
+  let root;
+  const rid = props().getProperty('TRADES_FOLDER_ID');
+  try { root = rid && DriveApp.getFolderById(rid); } catch (e) {}
+  if (!root) { root = DriveApp.createFolder('SD Boots Trade-ins'); props().setProperty('TRADES_FOLDER_ID', root.getId()); }
+  const folder = root.createFolder(t.ref + ' ' + (t.name || '') + ' - ' + (t.boot || ''));
+  photos.forEach((p, i) => {
+    try {
+      const blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.type || 'image/jpeg', String(i + 1).padStart(2, '0') + '-' + (p.name || 'photo.jpg'));
+      folder.createFile(blob);
+    } catch (e) { console.error('photo failed', e); }
+  });
+  const link = folder.getUrl();
+  const safe = (v) => /^[=+\-@]/.test(String(v || '')) ? "'" + v : (v || ''); // stop text being read as a formula
+  sh.appendRow([new Date(), t.ref, t.request, safe(t.wanted), safe(t.name), safe(t.location), safe(t.instagram), safe(t.phone), safe(t.email),
+    safe(t.boot), t.surface, safe(t.size), t.condition, safe(t.notes), link, 'New']);
+  MailApp.sendEmail(NOTIFY_EMAIL, `🔁 New ${t.request.toLowerCase()} request: ${t.boot} (US ${t.size}) from ${t.name}`,
+    `${t.request} request ${t.ref}\n\n` +
+    (t.request === 'Trade' ? `Wants: ${t.wanted || 'not sure yet'}\n\n` : '') +
+    `Boot: ${t.boot}\nSurface: ${t.surface}\nSize: US ${t.size}\nCondition: ${t.condition}\nNotes: ${t.notes || '-'}\n\n` +
+    `Name: ${t.name}\nLocation: ${t.location}\nInstagram: ${t.instagram || '-'}\nPhone: ${t.phone || '-'}\nEmail: ${t.email || '-'}\n\n` +
+    `Photos (${photos.length}): ${link}\n\nIt's also in the "Trade-ins" tab of the SD Boots Stock sheet.`);
+  return { ok: true, ref: t.ref };
 }
 
 /* ───────────────────── helpers ───────────────────── */

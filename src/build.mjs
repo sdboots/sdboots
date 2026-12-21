@@ -22,7 +22,7 @@ function layout({ title, description = site.description, pathname, body, image, 
   const canonical = site.url + pathname;
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: Football Boots NZ`;
   const og = image ? (image.startsWith("http") ? image : site.url + image) : site.url + "/img/og.jpg";
-  const nav = [["/", "Home"], ["/shop/", "Shop"], ["/about/", "About"]]
+  const nav = [["/", "Home"], ["/shop/", "Shop"], ["/trade/", "Trade"], ["/about/", "About"]]
     .map(([h, l]) => `<a href="${h}"${active === l ? ' aria-current="page"' : ""}>${l}</a>`).join("");
   return `<!doctype html>
 <html lang="en-NZ">
@@ -60,7 +60,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
   <div class="wrap footer-inner">
     <div><strong class="foot-brand">SD BOOTS</strong><p>Football boots, New Zealand · ${site.soldCount} boots sold</p></div>
     <div><h4>Shop</h4><a href="/shop/">All boots</a>${Object.keys(SURFACES).map((s) => `<a href="/shop/?surface=${s}">${s} boots</a>`).join("")}</div>
-    <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/about/">About us</a><a href="/terms/">Terms &amp; refunds</a></div>
+    <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/trade/">Trade or sell your boots</a><a href="/about/">About us</a><a href="/terms/">Terms &amp; refunds</a></div>
   </div>
   <p class="wrap legal">© ${new Date().getFullYear()} ${site.name} · New Zealand · Secure payments by Stripe</p>
 </footer>
@@ -126,8 +126,8 @@ ${gallery.length ? `<section class="wrap section"><div class="gallery">${gallery
 
 <section class="cta-band">
   <div class="wrap cta-inner">
-    <div><h2>Selling or trading?</h2><p>Got boots you've outgrown or don't wear? We buy and trade. Send us a DM with photos.</p></div>
-    <a class="btn btn-lime" href="https://ig.me/m/sd.bootsnz" target="_blank" rel="noopener">DM us on Instagram</a>
+    <div><h2>Selling or trading?</h2><p>Got boots you've outgrown or don't wear? Trade them toward a pair from our stock, sell them to us, or just get a free quote.</p></div>
+    <a class="btn btn-lime" href="/trade/">Trade, sell or get a quote</a>
   </div>
 </section>`;
   return layout({
@@ -230,6 +230,88 @@ function aboutPage(homeImgs) {
   return layout({ title: "About", description: `About ${site.name}: football boots in New Zealand. ${site.soldCount} boots sold.`, pathname: "/about/", body, active: "About" });
 }
 
+function tradePage(boots) {
+  const avail = boots.filter((b) => b.status === "available");
+  const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
+  const body = `
+<section class="wrap page-head">
+  <h1>Trade</h1>
+  <p>Trade your boots toward a pair from our stock, sell them to us, or just find out what they're worth. Fill this in and we'll get back to you.</p>
+</section>
+<section class="wrap trade">
+<form id="tradeForm" novalidate>
+  <fieldset class="tcard">
+    <legend><span class="step">1</span> What would you like to do?</legend>
+    <div class="choice">
+      <label class="opt"><input type="radio" name="request" value="Trade" required><span><strong>Trade</strong><small>Swap your pair toward one of ours</small></span></label>
+      <label class="opt"><input type="radio" name="request" value="Sell"><span><strong>Sell</strong><small>We buy your pair</small></span></label>
+      <label class="opt"><input type="radio" name="request" value="Quote"><span><strong>Quote</strong><small>Just tell me what they're worth</small></span></label>
+    </div>
+    <div class="field" id="wantedWrap" hidden>
+      <label for="wanted">Which pair of ours are you interested in?</label>
+      <select id="wanted" name="wanted">
+        <option value="">Not sure yet</option>
+        ${avail.map((b) => opt(`${b.id} · ${b.title} · US ${b.size} · $${b.price}`, `${b.title} (US ${b.size}${b.surfaces.length ? " " + b.surfaces.join("/") : ""}) · $${b.price}`)).join("")}
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset class="tcard">
+    <legend><span class="step">2</span> Your boots</legend>
+    <div class="grid2">
+      <div class="field full"><label for="boot">Brand &amp; model <em>*</em></label><input id="boot" name="boot" maxlength="100" placeholder="e.g. Nike Mercurial Superfly 9 Elite" required></div>
+      <div class="field"><label for="surface">Surface <em>*</em></label>
+        <select id="surface" name="surface" required><option value="">Choose…</option>${["FG", "SG", "AG", "FG/AG", "SG/FG", "Not sure"].map((x) => opt(x, x)).join("")}</select></div>
+      <div class="field"><label for="size">Size (US) <em>*</em></label><input id="size" name="size" inputmode="decimal" maxlength="6" placeholder="e.g. 9.5" required></div>
+      <div class="field full"><label for="condition">Condition <em>*</em></label>
+        <select id="condition" name="condition" required><option value="">Choose…</option>
+          ${opt("Brand new (unworn, tags/box)", "Brand new: unworn, with tags or box")}
+          ${[10, 9, 8, 7, 6, 5, 4, 3].map((n) => opt(`${n}/10`, `${n}/10${n === 10 ? " · like new" : n >= 8 ? " · light wear" : n >= 6 ? " · used, plenty of life" : " · well used"}`)).join("")}
+        </select></div>
+      <div class="field full"><label for="notes">Anything else? <span class="muted">(optional)</span></label><textarea id="notes" name="notes" rows="3" maxlength="800" placeholder="Box included? Any damage, stud wear, glue or tears? How long have you had them?"></textarea></div>
+    </div>
+  </fieldset>
+
+  <fieldset class="tcard">
+    <legend><span class="step">3</span> Photos <em>*</em></legend>
+    <p class="muted">Add clear photos: both sides, soles/studs, insides, and any wear or damage. Up to 8.</p>
+    <label class="drop" id="drop" for="photos">
+      <input type="file" id="photos" accept="image/*" multiple>
+      <span class="drop-icon" aria-hidden="true">📷</span>
+      <strong class="drop-desk">Drag photos here or click to choose files</strong>
+      <strong class="drop-mob">Tap to add photos from your camera roll or camera</strong>
+    </label>
+    <div class="thumbs" id="thumbs"></div>
+  </fieldset>
+
+  <fieldset class="tcard">
+    <legend><span class="step">4</span> Your details</legend>
+    <div class="grid2">
+      <div class="field"><label for="name">Name <em>*</em></label><input id="name" name="name" maxlength="80" autocomplete="name" required></div>
+      <div class="field"><label for="location">Location <em>*</em></label><input id="location" name="location" maxlength="80" placeholder="Suburb / city" autocomplete="address-level2" required></div>
+    </div>
+    <p class="muted contact-note">How should we contact you? <strong>Fill in at least one</strong> of these:</p>
+    <div class="grid3">
+      <div class="field"><label for="instagram">Instagram username</label><input id="instagram" name="instagram" maxlength="40" placeholder="@yourname" autocapitalize="off" autocorrect="off"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="20" autocomplete="tel"></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" autocomplete="email"></div>
+    </div>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </fieldset>
+
+  <p class="form-err" id="formErr" role="alert" hidden></p>
+  <button class="btn btn-lime btn-submit" type="submit" id="tradeSubmit">Send to SD Boots</button>
+  <p class="muted small">We'll reply on Instagram, by text or by email, usually within a day or two. Your details are only used to get back to you about these boots.</p>
+</form>
+<div class="tcard done" id="tradeDone" hidden>
+  <h2>Sent! 🙌</h2>
+  <p>Thanks. We've got your boots and photos. Your reference is <strong id="tradeRef"></strong>.</p>
+  <p>We'll be in touch soon. In the meantime, <a href="/shop/">have a look at what's in stock</a>.</p>
+</div>
+</section>`;
+  return layout({ title: "Trade, sell or get a quote", description: "Trade your football boots toward a pair from SD Boots, sell them to us, or get a free quote. NZ-wide.", pathname: "/trade/", body, active: "Trade", scripts: `<script src="/assets/trade.js?v=${V}" defer></script>` });
+}
+
 function termsPage() {
   const ig = `<a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a>`;
   const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
@@ -305,6 +387,7 @@ async function main() {
   await write("index.html", homePage(boots, homeImgs));
   await write("shop/index.html", shopPage(boots));
   await write("about/index.html", aboutPage(homeImgs));
+  await write("trade/index.html", tradePage(boots));
   await write("terms/index.html", termsPage());
   await write("thanks/index.html", thanksPage());
   await write("404.html", notFound());
@@ -316,7 +399,7 @@ async function main() {
     url: `/boots/${b.slug}/`, image: b.photos[0]?.full || null,
   }))));
 
-  const urls = ["/", "/shop/", "/about/", "/terms/", ...boots.map((b) => `/boots/${b.slug}/`)];
+  const urls = ["/", "/shop/", "/trade/", "/about/", "/terms/", ...boots.map((b) => `/boots/${b.slug}/`)];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
   await write("robots.txt", `User-agent: *\nDisallow: /thanks/\nDisallow: /api/\nSitemap: ${site.url}/sitemap.xml\n`);
 
