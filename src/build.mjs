@@ -144,7 +144,7 @@ function shopPage(boots) {
   const body = `
 <section class="wrap page-head">
   <h1>Shop</h1>
-  <p>${avail.length} pairs available. Filter by size and surface to find yours.</p>
+  <p>${avail.length} pair${avail.length === 1 ? "" : "s"} available. Filter by size and surface to find yours.</p>
 </section>
 <section class="wrap shop">
   <button class="btn btn-dark filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters <span class="fcount"></span></button>
