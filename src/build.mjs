@@ -92,13 +92,15 @@ function homePage(boots, homeImgs) {
   const gallery = homeImgs.slice(1, 7);
   const body = `
 <section class="hero${hero ? "" : " no-img"}">
-  ${hero ? `<img class="hero-bg" src="${hero}" alt="" fetchpriority="high">` : ""}
+  ${hero ? `<div class="hero-media"><img class="hero-bg" src="${hero}" alt="Football boots on the pitch" fetchpriority="high"></div>` : ""}
   <div class="wrap hero-inner">
-    ${LOGO ? `<img class="hero-logo" src="${LOGO}" alt="SD Boots logo" width="520" height="260">` : ""}
-    <h1>SD BOOTS</h1>
-    <p class="hero-tag">${site.tagline} 🇳🇿</p>
-    <p class="hero-sub">${site.soldCount} boots sold. Honestly graded, ready to play.</p>
-    <div class="hero-cta"><a class="btn btn-lime" href="/shop/">Shop boots</a><a class="btn btn-ghost" href="${site.instagram}" target="_blank" rel="noopener">${IG_ICON} Follow us</a></div>
+    <div class="hero-copy">
+      ${LOGO && !hero ? `<img class="hero-logo" src="${LOGO}" alt="SD Boots logo" width="520" height="260">` : ""}
+      <h1>SD BOOTS</h1>
+      <p class="hero-tag">${site.tagline} 🇳🇿</p>
+      <p class="hero-sub">${site.soldCount} boots sold. Honestly graded, ready to play.</p>
+      <div class="hero-cta"><a class="btn btn-lime" href="/shop/">Shop boots</a><a class="btn btn-ghost" href="${site.instagram}" target="_blank" rel="noopener">${IG_ICON} Follow us</a></div>
+    </div>
   </div>
 </section>
 
