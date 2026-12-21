@@ -60,7 +60,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
   <div class="wrap footer-inner">
     <div><strong class="foot-brand">SD BOOTS</strong><p>Football boots, New Zealand · ${site.soldCount} boots sold</p></div>
     <div><h4>Shop</h4><a href="/shop/">All boots</a>${Object.keys(SURFACES).map((s) => `<a href="/shop/?surface=${s}">${s} boots</a>`).join("")}</div>
-    <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/about/">About us</a></div>
+    <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/about/">About us</a><a href="/terms/">Terms &amp; refunds</a></div>
   </div>
   <p class="wrap legal">© ${new Date().getFullYear()} ${site.name} · New Zealand · Secure payments by Stripe</p>
 </footer>
@@ -193,7 +193,7 @@ function bootPage(b, boots) {
       : `<button class="btn btn-lime btn-buy" id="buy" data-id="${b.id}">Buy now · ${money(b.price)}</button>
     <p class="buy-err" id="buyErr" role="alert" hidden></p>
     <a class="btn btn-ghost-dark" href="https://ig.me/m/sd.bootsnz" target="_blank" rel="noopener">${IG_ICON} Ask a question on Instagram</a>
-    <ul class="perks"><li>🚚 NZ-wide tracked courier ${money(site.shippingFee)}</li><li>📍 Or free pickup in Auckland (choose at checkout)</li><li>🔒 Secure card, Apple Pay & Google Pay via Stripe</li></ul>`}
+    <ul class="perks"><li>🚚 NZ-wide tracked courier ${money(site.shippingFee)}</li><li>📍 Or free pickup in Auckland (choose at checkout)</li><li>🔒 Secure card, Apple Pay & Google Pay via Stripe</li><li>↩️ Refund questions? DM us or email. See <a href="/terms/">terms &amp; refunds</a></li></ul>`}
   </div>
 </section>
 ${related.length ? `<section class="wrap section"><div class="sec-head"><h2>You might also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>` : ""}`;
@@ -230,9 +230,37 @@ function aboutPage(homeImgs) {
   return layout({ title: "About", description: `About ${site.name}: football boots in New Zealand. ${site.soldCount} boots sold.`, pathname: "/about/", body, active: "About" });
 }
 
+function termsPage() {
+  const ig = `<a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a>`;
+  const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
+  const sections = [
+    ["Refunds and returns", `
+      <p><strong>All refund and return enquiries must be made by messaging us on Instagram (${ig}) or emailing us at ${mail}.</strong></p>
+      <p>Please include your name, the item code of the pair (e.g. SD012, shown on the boot's page and in your receipt) and the reason for your enquiry. Photos help if there's an issue with the boots. We'll reply as soon as we can and work out the next steps with you.</p>
+      <p>Refunds are paid back to the card or payment method used at checkout.</p>`],
+    ["Condition of boots", `
+      <p>Most of our boots are pre-owned. Each pair is listed with real photos and a condition score out of 10 so you can see exactly what you're buying. Normal signs of wear shown in the photos or description are not a fault.</p>`],
+    ["Orders and payment", `
+      <p>Prices are in New Zealand dollars. Payments are processed securely by Stripe; we never see or store your card details. Each listing is a single pair, so an order is confirmed once payment goes through. If a pair sells to someone else just before you pay, you won't be charged.</p>`],
+    ["Delivery and pickup", `
+      <p>We offer NZ-wide tracked courier (fee shown at checkout) or free pickup in Auckland. For pickup, we'll message or email you to arrange a time. Courier orders are usually sent within a few working days and you'll get tracking once they're on the way.</p>`],
+    ["Your rights", `
+      <p>Nothing in these terms limits your rights under the New Zealand Consumer Guarantees Act 1993 or the Fair Trading Act 1986.</p>`],
+    ["Contact", `
+      <p>Instagram: ${ig}<br>Email: ${mail}</p>`],
+  ];
+  const body = `
+<section class="wrap page-head"><h1>Terms &amp; refunds</h1><p>Last updated ${new Date().toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric" })}</p></section>
+<section class="wrap terms">
+  ${sections.map(([h, t]) => `<h2>${h}</h2>${t}`).join("")}
+</section>`;
+  return layout({ title: "Terms & refunds", description: `${site.name} terms of sale and refunds. All refund enquiries via Instagram ${site.instagramHandle} or ${site.email}.`, pathname: "/terms/", body });
+}
+
 function thanksPage() {
   const body = `<section class="wrap page-head center"><h1>Thank you! 🙌</h1>
 <p>Your order is confirmed and a receipt is on its way to your email.</p>
+<p>Any questions or refund enquiries: DM us on Instagram or email us (see our <a href="/terms/">terms &amp; refunds</a>).</p>
 <p>If you chose <strong>pickup</strong>, we'll DM or email you to arrange a time. If you chose <strong>courier</strong>, we'll send tracking once it's shipped.</p>
 <p><a class="btn btn-lime" href="/shop/">Keep shopping</a></p></section>`;
   return layout({ title: "Order confirmed", pathname: "/thanks/", body }).replace("<head>", '<head>\n<meta name="robots" content="noindex">');
@@ -277,6 +305,7 @@ async function main() {
   await write("index.html", homePage(boots, homeImgs));
   await write("shop/index.html", shopPage(boots));
   await write("about/index.html", aboutPage(homeImgs));
+  await write("terms/index.html", termsPage());
   await write("thanks/index.html", thanksPage());
   await write("404.html", notFound());
   for (const b of boots) await write(`boots/${b.slug}/index.html`, bootPage(b, boots));
@@ -287,7 +316,7 @@ async function main() {
     url: `/boots/${b.slug}/`, image: b.photos[0]?.full || null,
   }))));
 
-  const urls = ["/", "/shop/", "/about/", ...boots.map((b) => `/boots/${b.slug}/`)];
+  const urls = ["/", "/shop/", "/about/", "/terms/", ...boots.map((b) => `/boots/${b.slug}/`)];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
   await write("robots.txt", `User-agent: *\nDisallow: /thanks/\nDisallow: /api/\nSitemap: ${site.url}/sitemap.xml\n`);
 
