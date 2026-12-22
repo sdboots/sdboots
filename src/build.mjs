@@ -107,7 +107,7 @@ function homePage(boots, homeImgs) {
 
 <section class="wrap section">
   <div class="sec-head"><h2>Just landed</h2>
-    <div class="sec-tools"><a href="/shop/">View all ${avail.length} →</a>
+    <div class="sec-tools"><a href="/shop/">View all →</a>
       ${avail.length > 1 ? `<div class="arrows"><button type="button" class="arrow" data-dir="-1" aria-label="Previous pairs" aria-controls="landed">‹</button><button type="button" class="arrow" data-dir="1" aria-label="Next pairs" aria-controls="landed">›</button></div>` : ""}
     </div>
   </div>
