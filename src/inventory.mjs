@@ -37,6 +37,13 @@ const COLS = {
   date: ["dateadded", "date", "added"],
 };
 
+// Dates come from the sheet as dd/mm/yyyy (NZ style); older rows may be yyyy-mm-dd.
+export function parseDate(s) {
+  const m = String(s || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return Date.UTC(y, +m[2] - 1, +m[1]); }
+  return Date.parse(s) || 0;
+}
+
 export const slugify = (s) =>
   s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-");
 
@@ -101,6 +108,6 @@ export async function loadInventory() {
     });
   });
   // Newest first: by date if given, else lower rows = newer
-  boots.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0) || b.order - a.order);
+  boots.sort((a, b) => parseDate(b.date) - parseDate(a.date) || b.order - a.order);
   return boots;
 }

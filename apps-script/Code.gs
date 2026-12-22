@@ -63,7 +63,7 @@ function applyRules_(sh) {
   sh.getRange(2, col('Surface'), n).setDataValidation(rule(['FG', 'SG', 'AG', 'FG/AG', 'SG/FG']));
   sh.getRange(2, col('New/Used'), n).setDataValidation(rule(['Used', 'New']));
   sh.getRange(2, col('Price (NZD)'), n).setNumberFormat('$#,##0');
-  sh.getRange(2, col('Date Added'), n, 2).setNumberFormat('yyyy-mm-dd');
+  sh.getRange(2, col('Date Added'), n, 2).setNumberFormat('dd/mm/yyyy');
   const cf = (status, color) => SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied(`=$B2="${status}"`).setBackground(color).setRanges([sh.getRange(2, 1, n, HEADERS.length)]).build();
   sh.setConditionalFormatRules([cf('Sold', '#f4d6d6'), cf('Hidden', '#eeeeee')]);
