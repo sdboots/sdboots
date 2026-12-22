@@ -24,6 +24,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('SD Boots')
     .addItem('🔄 Update website now', 'updateWebsiteNow')
     .addItem('📷 Open photo folder for selected pair', 'openPhotoFolder')
+    .addItem('🛠 Repair dropdowns', 'repairDropdowns')
     .addSeparator()
     .addItem('⚙️ First-time setup', 'setup')
     .addItem('🔗 Set Cloudflare deploy hook', 'setDeployHook')
@@ -37,18 +38,7 @@ function setup() {
   const sh = ss.getSheetByName(STOCK) || ss.insertSheet(STOCK, 0);
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#0c0c0c').setFontColor('#d4ff3a');
   sh.setFrozenRows(1);
-  const n = sh.getMaxRows() - 1;
-  const rule = (list) => SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(false).build();
-  sh.getRange(2, col('Status'), n).setDataValidation(rule(['Available', 'Sold', 'Hidden']));
-  sh.getRange(2, col('Surface'), n).setDataValidation(rule(['FG', 'SG', 'AG', 'FG/AG', 'SG/FG']));
-  sh.getRange(2, col('New/Used'), n).setDataValidation(rule(['Used', 'New']));
-  sh.getRange(2, col('Price (NZD)'), n).setNumberFormat('$#,##0');
-  sh.getRange(2, col('Date Added'), n, 2).setNumberFormat('yyyy-mm-dd');
-  sh.setColumnWidth(col('Model'), 260); sh.setColumnWidth(col('Description'), 260); sh.setColumnWidth(col('Photos'), 220);
-
-  const cf = (status, color) => SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied(`=$B2="${status}"`).setBackground(color).setRanges([sh.getRange(2, 1, n, HEADERS.length)]).build();
-  sh.setConditionalFormatRules([cf('Sold', '#f4d6d6'), cf('Hidden', '#eeeeee')]);
+  applyRules_(sh);
 
   const o = ss.getSheetByName(ORDERS) || ss.insertSheet(ORDERS);
   o.getRange(1, 1, 1, ORDER_HEADERS.length).setValues([ORDER_HEADERS]).setFontWeight('bold');
@@ -62,6 +52,29 @@ function setup() {
   ScriptApp.newTrigger('autoPublish').timeBased().everyMinutes(5).create();
 
   SpreadsheetApp.getUi().alert('SD Boots is set up ✅\n\nNext: SD Boots → "Set Cloudflare deploy hook".');
+}
+
+/** Clears every dropdown/format rule on the Stock tab and puts the right ones back on the right columns. */
+function applyRules_(sh) {
+  const n = sh.getMaxRows() - 1;
+  sh.getRange(2, 1, n, sh.getMaxColumns()).clearDataValidations();
+  const rule = (list) => SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(false).build();
+  sh.getRange(2, col('Status'), n).setDataValidation(rule(['Available', 'Sold', 'Hidden']));
+  sh.getRange(2, col('Surface'), n).setDataValidation(rule(['FG', 'SG', 'AG', 'FG/AG', 'SG/FG']));
+  sh.getRange(2, col('New/Used'), n).setDataValidation(rule(['Used', 'New']));
+  sh.getRange(2, col('Size (US)'), n, 2).setNumberFormat('0.##');
+  sh.getRange(2, col('Price (NZD)'), n).setNumberFormat('$#,##0.##');
+  sh.getRange(2, col('Date Added'), n, 2).setNumberFormat('yyyy-mm-dd');
+  const cf = (status, color) => SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied(`=$B2="${status}"`).setBackground(color).setRanges([sh.getRange(2, 1, n, HEADERS.length)]).build();
+  sh.setConditionalFormatRules([cf('Sold', '#f4d6d6'), cf('Hidden', '#eeeeee')]);
+}
+
+function repairDropdowns() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(STOCK);
+  sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#0c0c0c').setFontColor('#d4ff3a');
+  applyRules_(sh);
+  SpreadsheetApp.getActive().toast('Dropdowns and formats are fixed on every column.', 'SD Boots', 5);
 }
 
 function setDeployHook() {
