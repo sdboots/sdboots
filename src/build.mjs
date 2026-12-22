@@ -217,7 +217,7 @@ function aboutPage(homeImgs) {
 <section class="wrap about">
   <div class="about-text">
     <h2>${esc(about.heading)}</h2>
-    ${about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+    ${about.paragraphs.map((p) => `<p>${p}</p>`).join("")}
     <p class="owners">Run by ${site.owners.map((o) => `<a href="${o.url}" target="_blank" rel="noopener">${o.handle}</a>`).join(" &amp; ")}</p>
   </div>
   ${img ? `<img class="about-img" src="${img}" alt="SD Boots" loading="lazy">` : `<div class="about-stat"><span>${site.soldCount}</span>boots sold</div>`}

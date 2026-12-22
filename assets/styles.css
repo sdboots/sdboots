@@ -167,7 +167,7 @@ select{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--
 .about{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding-top:16px}
 .about-text h2{font-size:clamp(28px,3.6vw,40px)}
 .about-text p{font-size:17px}
-.owners a{font-weight:700}
+.owners a,.about-text p a{font-weight:700}
 .about-img{border-radius:var(--r);aspect-ratio:4/5;object-fit:cover;width:100%}
 .about-stat{background:var(--ink);color:var(--lime);border-radius:var(--r);padding:40px;font-weight:700;text-align:center}
 .about-stat span{display:block;font-family:var(--display);font-size:110px;line-height:1}

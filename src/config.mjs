@@ -23,10 +23,11 @@ export const site = {
 // About page copy. Plain paragraphs; keep it in your own voice.
 export const about = {
   heading: "Boots for players, sorted by players.",
+  // Plain text, except links written as <a href="...">...</a>
   paragraphs: [
-    "SD Boots started with two footballers and a pile of boots. We buy, check, clean and resell football boots so players across New Zealand can get into top-tier boots without paying top-tier prices.",
-    "Every pair is photographed as it is and given an honest condition score out of 10, so what you see is what turns up at your door. Elite-level silos, rare colourways and everyday trainers all come through here.",
-    "We've moved over 300 pairs so far. Got a pair you've outgrown? We trade and buy too. Flick us a DM.",
+    "SD Boots started at the start of 2024 with two footballers, a dream, and a love for football boots. We buy, assess, clean and resell football boots so players across New Zealand can own high quality boots without paying top-tier prices.",
+    "Every pair is photographed as it is and given a fairly graded condition score out of 10. Whether that's an Elite, Pro, Academy, or Club model. All pairs are graded on wear, damages, and condition.",
+    'We have sold over 300 pairs since starting our journey. Wanting to sell/trade a pair? We buy and trade too. Head over to our <a href="/trade/">Trade</a> page to make an enquiry.',
   ],
   points: [
     ["Honest grading", "Every pair gets a condition score out of 10 and real photos. No stock images."],
