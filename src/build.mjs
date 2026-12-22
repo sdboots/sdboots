@@ -106,8 +106,12 @@ function homePage(boots, homeImgs) {
 </section>
 
 <section class="wrap section">
-  <div class="sec-head"><h2>Just landed</h2><a href="/shop/">View all ${avail.length} →</a></div>
-  ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join("")}</div>` : `<p class="empty">New drops coming soon. Follow us on Instagram so you don't miss them.</p>`}
+  <div class="sec-head"><h2>Just landed</h2>
+    <div class="sec-tools"><a href="/shop/">View all ${avail.length} →</a>
+      ${avail.length > 1 ? `<div class="arrows"><button type="button" class="arrow" data-dir="-1" aria-label="Previous pairs" aria-controls="landed">‹</button><button type="button" class="arrow" data-dir="1" aria-label="Next pairs" aria-controls="landed">›</button></div>` : ""}
+    </div>
+  </div>
+  ${avail.length ? `<div class="slider" id="landed" tabindex="0" aria-label="Newest pairs">${avail.slice(0, 6).map(card).join("")}</div>` : `<p class="empty">New drops coming soon. Follow us on Instagram so you don't miss them.</p>`}
 </section>
 
 <section class="cta-band">
@@ -131,7 +135,7 @@ ${sizes.length ? `<section class="wrap section">
 
 ${gallery.length ? `<section class="wrap section"><div class="gallery">${gallery.map((g) => `<img src="${g}" alt="Boots from SD Boots" loading="lazy">`).join("")}</div></section>` : ""}`;
   return layout({
-    pathname: "/", body, image: hero,
+    pathname: "/", body, image: hero, scripts: `<script src="/assets/home.js?v=${V}" defer></script>`,
     jsonld: { "@context": "https://schema.org", "@type": "Store", name: site.name, url: site.url, email: site.email, sameAs: [site.instagram], address: { "@type": "PostalAddress", addressCountry: "NZ" } },
     active: "Home",
   });
