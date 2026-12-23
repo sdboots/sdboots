@@ -98,7 +98,7 @@ function homePage(boots, homeImgs) {
     <div class="hero-copy">
       ${LOGO && !hero ? `<img class="hero-logo" src="${LOGO}" alt="SD Boots logo" width="520" height="260">` : ""}
       <h1>SD BOOTS</h1>
-      <p class="hero-tag">${site.soldCount} boots sold 🇳🇿</p>
+      <p class="hero-tag">Boots for players, sorted by players.</p>
       <p class="hero-sub">Honestly graded, ready to play.</p>
       <div class="hero-cta"><a class="btn btn-lime" href="/shop/">Shop boots</a><a class="btn btn-ghost" href="${site.instagram}" target="_blank" rel="noopener">${IG_ICON} Follow us</a></div>
     </div>
