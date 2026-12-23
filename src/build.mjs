@@ -187,12 +187,12 @@ function bootPage(b, boots) {
     <div class="pmain" id="pmain">${photos.map((p, i) => `<img src="${p.full}" alt="${esc(b.title)}, photo ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join("")}</div>
     ${photos.length > 1 ? `<div class="pthumbs">${photos.map((p, i) => `<button type="button" data-i="${i}" aria-label="Photo ${i + 1}"${i ? "" : ' aria-current="true"'}><img src="${p.thumb}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
   </div>
+  ${b.description ? `<div class="pdescription"><h2>Description</h2><p>${esc(b.description).replace(/\n/g, "<br>")}</p></div>` : ""}
   <div class="pinfo">
     <div class="badges">${surfaceBadges(b)}${sold ? '<span class="badge sold">SOLD</span>' : '<span class="badge avail">Available</span>'}</div>
     <h1>${esc(b.title)}</h1>
     <p class="pprice">${sold ? "Sold" : money(b.price)}</p>
     <dl class="specs">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-    ${b.description ? `<p class="pdesc">${esc(b.description).replace(/\n/g, "<br>")}</p>` : ""}
     ${sold ? `<p class="notice">This pair has been sold. <a href="/shop/?size=${encodeURIComponent(b.size)}">See other US ${esc(b.size)} boots →</a></p>`
       : `<button class="btn btn-lime btn-buy" id="buy" data-id="${b.id}">Buy now · ${money(b.price)}</button>
     <p class="buy-err" id="buyErr" role="alert" hidden></p>
