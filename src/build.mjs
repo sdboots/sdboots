@@ -58,7 +58,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <main id="main">${body}</main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <div><strong class="foot-brand">SD BOOTS</strong><p>Football boots, New Zealand · ${site.soldCount} boots sold</p></div>
+    <div><strong class="foot-brand">SD BOOTS</strong></div>
     <div><h4>Shop</h4><a href="/shop/">All boots</a>${Object.keys(SURFACES).map((s) => `<a href="/shop/?surface=${s}">${s} boots</a>`).join("")}</div>
     <div><h4>Contact</h4><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a><a href="mailto:${site.email}">${site.email}</a><a href="/trade/">Trade or sell your boots</a><a href="/about/">About us</a><a href="/terms/">Terms &amp; refunds</a></div>
   </div>
